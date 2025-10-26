@@ -1,0 +1,156 @@
+import string
+
+# --- Algoritma Caesar Cipher (Cipher Substitusi) ---
+def caesar_encrypt(plaintext, key):
+    """Menerapkan Caesar Cipher. Key adalah jumlah pergeseran."""
+    result = ""
+    # Gabungkan huruf besar dan huruf kecil
+    all_chars = string.ascii_letters
+
+    for char in plaintext:
+        if char.isalpha():
+            # Tentukan apakah huruf besar atau kecil
+            is_upper = char.isupper()
+            # Tentukan abjad yang digunakan (A-Z atau a-z)
+            alphabet = string.ascii_uppercase if is_upper else string.ascii_lowercase
+            
+            # Cari indeks karakter dalam abjad
+            index = alphabet.index(char)
+            # Hitung indeks baru dengan pergeseran, pastikan tetap dalam rentang 0-25
+            new_index = (index + key) % 26
+            
+            # Dapatkan karakter terenkripsi
+            new_char = alphabet[new_index]
+            result += new_char
+        else:
+            # Karakter non-alfabet (angka, spasi, simbol) tidak diubah
+            result += char
+            
+    return result
+
+def caesar_decrypt(ciphertext, key):
+    """Dekripsi Caesar Cipher. Sama dengan enkripsi dengan pergeseran negatif."""
+    # Karena (index - key) % 26 sama dengan (index + (26 - key)) % 26
+    # Kita panggil kembali fungsi enkripsi dengan kunci negatif
+    return caesar_encrypt(ciphertext, -key)
+
+
+# --- Algoritma Vigenere Cipher (Cipher Polialfabetik) ---
+def vigenere_encrypt(plaintext, key):
+    """Menerapkan Vigenere Cipher. Key adalah kata kunci."""
+    result = ""
+    key = key.upper() # Ubah kunci menjadi huruf besar
+    key_index = 0
+    
+    for char in plaintext:
+        if char.isalpha():
+            # Tentukan basis (65 untuk 'A', 97 untuk 'a')
+            start_ascii = ord('A') if char.isupper() else ord('a')
+            
+            # Nilai numerik karakter plaintext (0-25)
+            plain_val = ord(char) - start_ascii
+            
+            # Nilai numerik karakter kunci (0-25)
+            key_val = ord(key[key_index % len(key)]) - ord('A')
+            
+            # Rumus Enkripsi Vigenere: E(pi) = (pi + ki) mod 26
+            cipher_val = (plain_val + key_val) % 26
+            
+            # Konversi kembali ke karakter
+            cipher_char = chr(cipher_val + start_ascii)
+            result += cipher_char
+            
+            # Majukan indeks kunci hanya untuk karakter alfabet
+            key_index += 1
+        else:
+            # Karakter non-alfabet tidak diubah
+            result += char
+            
+    return result
+
+def vigenere_decrypt(ciphertext, key):
+    """Dekripsi Vigenere Cipher."""
+    result = ""
+    key = key.upper()
+    key_index = 0
+    
+    for char in ciphertext:
+        if char.isalpha():
+            start_ascii = ord('A') if char.isupper() else ord('a')
+            
+            cipher_val = ord(char) - start_ascii
+            key_val = ord(key[key_index % len(key)]) - ord('A')
+            
+            # Rumus Dekripsi Vigenere: D(ci) = (ci - ki) mod 26
+            plain_val = (cipher_val - key_val) % 26
+            
+            plain_char = chr(plain_val + start_ascii)
+            result += plain_char
+            
+            key_index += 1
+        else:
+            result += char
+            
+    return result
+
+# --- Fungsi Utama Program ---
+def encryption_program():
+    """Fungsi utama untuk menjalankan program enkripsi interaktif."""
+    
+    print("====================================")
+    print("PROGRAM FUNGSI ENKRIPSI SEDERHANA")
+    print("====================================")
+    
+    while True:
+        print("\nPilih Algoritma:")
+        print("1. Caesar Cipher (Sederhana)")
+        print("2. Vigenere Cipher (Sedang)")
+        print("3. Keluar")
+        
+        choice = input("Masukkan pilihan (1/2/3): ")
+        
+        if choice == '3':
+            print("Program dihentikan. Sampai jumpa!")
+            break
+        
+        if choice in ('1', '2'):
+            mode = input("Pilih mode (enkripsi/dekripsi): ").lower()
+            text = input("Masukkan teks (plaintext/ciphertext): ")
+            
+            if choice == '1': # Caesar Cipher
+                try:
+                    key = int(input("Masukkan Kunci (pergeseran, angka 0-25): "))
+                except ValueError:
+                    print("Kunci harus berupa angka. Silakan coba lagi.")
+                    continue
+                
+                if mode == 'enkripsi':
+                    encrypted_text = caesar_encrypt(text, key)
+                    print(f"\nHasil Enkripsi Caesar: {encrypted_text}")
+                elif mode == 'dekripsi':
+                    decrypted_text = caesar_decrypt(text, key)
+                    print(f"\nHasil Dekripsi Caesar: {decrypted_text}")
+                else:
+                    print("Mode tidak valid. Pilih 'enkripsi' atau 'dekripsi'.")
+            
+            elif choice == '2': # Vigenere Cipher
+                key = input("Masukkan Kunci (kata kunci, hanya huruf): ")
+                
+                if not key.isalpha() or not key:
+                    print("Kunci Vigenere harus berupa kata dan hanya mengandung huruf. Silakan coba lagi.")
+                    continue
+
+                if mode == 'enkripsi':
+                    encrypted_text = vigenere_encrypt(text, key)
+                    print(f"\nHasil Enkripsi Vigenere: {encrypted_text}")
+                elif mode == 'dekripsi':
+                    decrypted_text = vigenere_decrypt(text, key)
+                    print(f"\nHasil Dekripsi Vigenere: {decrypted_text}")
+                else:
+                    print("Mode tidak valid. Pilih 'enkripsi' atau 'dekripsi'.")
+        else:
+            print("Pilihan tidak valid. Silakan masukkan 1, 2, atau 3.")
+
+# Jalankan program utama
+if __name__ == "__main__":
+    encryption_program()
